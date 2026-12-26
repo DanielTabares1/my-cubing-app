@@ -317,7 +317,7 @@ export default function TrainerPage() {
         )}
 
         {/* Practice area — bottom padding on mobile to clear the bottom bar */}
-        <main className="flex flex-1 items-start justify-center px-2 py-3 pb-20 sm:px-6 sm:py-6 lg:pb-6">
+        <main className="flex flex-1 items-start justify-center px-2 py-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-6 sm:pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-6">
           <TrainerCard
             state={state}
             currentCase={displayCase}
@@ -352,7 +352,7 @@ export default function TrainerPage() {
         {/* Sheet */}
         <div
           className={[
-            'relative mx-auto max-w-lg overflow-hidden rounded-t-3xl bg-[var(--bg-sidebar)] transition-all duration-300 ease-out',
+            'relative mx-auto max-w-lg overflow-hidden rounded-t-3xl bg-[var(--bg-sidebar)] pb-[env(safe-area-inset-bottom,0px)] transition-all duration-300 ease-out',
             bottomSheetOpen ? 'shadow-[0_-8px_40px_rgba(62,54,176,0.30)]' : 'shadow-[0_-4px_20px_rgba(62,54,176,0.15)]',
           ].join(' ')}
         >

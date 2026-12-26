@@ -79,7 +79,7 @@ export default function TrainerCard({
   const currentAlg = algorithmVariants[0] ?? ''
 
   useEffect(() => {
-    if (showRating) goodButtonRef.current?.focus()
+    if (showRating) goodButtonRef.current?.focus({ preventScroll: true })
   }, [showRating, currentCase?.par])
 
   return (
@@ -95,25 +95,31 @@ export default function TrainerCard({
           {stageLabel[state]}
         </span>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          {showRating && algorithmStep && (
+            <button type="button" onClick={onReset} className="min-h-11 rounded-xl px-2 text-xs font-semibold text-[var(--text-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+              Repetir<span className="hidden sm:inline"> (R)</span>
+            </button>
+          )}
           {showLearnedToggle && currentCase && (
             <button
               type="button"
               onClick={onToggleLearned}
               aria-pressed={currentCase.isLearned ?? false}
+              aria-label="Caso aprendido"
+              title={currentCase.isLearned ? 'Marcar por aprender' : 'Marcar como aprendido'}
               className={[
-                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+                'inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                 currentCase.isLearned
                   ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
                   : 'border-[var(--border-muted)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]',
               ].join(' ')}
             >
-              <span
-                className={['size-1.5 rounded-full', currentCase.isLearned ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'].join(' ')}
-                aria-hidden="true"
-              />
-              {currentCase.isLearned ? 'Aprendido' : 'Por aprender'}
-              {progressBadge && (
+              <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                {currentCase.isLearned && <path d="m8 12 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" />}
+              </svg>
+              {progressBadge && progressBadge !== 'Learned' && (
                 <span className="ml-0.5 rounded-full bg-black/5 px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
                   {progressBadge}
                 </span>
@@ -121,11 +127,6 @@ export default function TrainerCard({
             </button>
           )}
 
-          {showRating && algorithmStep && (
-            <button type="button" onClick={onReset} className="min-h-11 rounded-xl px-2 text-xs font-semibold text-[var(--text-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-              Repetir (R)
-            </button>
-          )}
         </div>
       </div>
 
@@ -165,7 +166,7 @@ export default function TrainerCard({
             <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--text-secondary)]">
               {totalCases === 0
                 ? 'Importa algoritmos y memos para activar la práctica.'
-                : 'Usa espacio para avanzar. En evaluación, espacio confirma Bien.'}
+                : <><span className="sm:hidden">Revela cada paso y evalúa tu recuerdo.</span><span className="hidden sm:inline">Usa espacio para avanzar. En evaluación, espacio confirma Bien.</span></>}
             </p>
           </div>
         ) : (
@@ -189,7 +190,7 @@ export default function TrainerCard({
               </div>
               {showCube && (
                 <div
-                  className="h-28 min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:h-40 sm:rounded-2xl"
+                  className="h-24 min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:h-40 sm:rounded-2xl"
                 >
                   <CubeViewer alg={currentAlg} orientationAlg={cubeOrientationAlg} />
                 </div>
@@ -197,8 +198,8 @@ export default function TrainerCard({
             </section>
 
             {/* Memo + Algorithm */}
-            {showMemo && <section
-              className={['grid gap-3', algorithmStep ? 'sm:grid-cols-2' : 'grid-cols-1'].join(' ')}
+            <section
+              className={['grid gap-2 sm:gap-3', algorithmStep ? 'sm:grid-cols-2' : 'grid-cols-1'].join(' ')}
             >
               <RevealPanel label="Memo" visible={showMemo} tone="warn">
                 <span className="block break-words text-lg font-semibold leading-snug text-[var(--warn)] sm:text-3xl sm:font-bold">
@@ -208,20 +209,20 @@ export default function TrainerCard({
 
               {algorithmStep && (
                 <RevealPanel
-                  label={algorithmVariants.length > 1 ? 'Algoritmos' : 'Algoritmo'}
+                  label="Algoritmo"
                   visible={showAlgo}
                   tone="success"
                 >
                   <AlgorithmVariants variants={algorithmVariants} />
                 </RevealPanel>
               )}
-            </section>}
+            </section>
           </>
         )}
       </div>
 
       {/* ── Action bar ── */}
-      <div className="flex gap-3 border-t border-[var(--border-subtle)] px-3 py-3 sm:px-6 sm:py-4">
+      <div className="fixed inset-x-2 bottom-[calc(3rem+env(safe-area-inset-bottom,0px))] z-10 mx-auto flex max-w-2xl gap-3 rounded-2xl border border-[var(--border-muted)] bg-[var(--bg-surface)] px-3 py-3 shadow-[var(--shadow-card)] sm:px-6 sm:py-4 lg:static lg:max-w-none lg:rounded-b-3xl lg:rounded-t-none lg:border-0 lg:border-t lg:border-[var(--border-subtle)] lg:shadow-none">
         {showRating ? (
           <>
             <button
@@ -231,7 +232,7 @@ export default function TrainerCard({
               className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--success)] px-5 text-sm font-bold text-white shadow-[0_4px_16px_rgba(14,158,142,0.30)] transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--success)]"
             >
               Bien
-              <span className="text-xs font-medium text-white/60">(Space)</span>
+              <span className="hidden text-xs font-medium text-white/60 sm:inline">(Space)</span>
             </button>
             <button
               type="button"
@@ -294,21 +295,27 @@ function AlgorithmVariants({ variants }: { variants: string[] }) {
 
 /* ─── Reveal panel ──────────────────────────────────────────────────────────── */
 function RevealPanel({ label, visible, tone, children }: { label: string; visible: boolean; tone: 'warn' | 'success'; children: React.ReactNode }) {
-  if (!visible) return null
   const activeBorder = tone === 'warn' ? 'border-[var(--warn-border)]'    : 'border-[var(--success-border)]'
   const activeLabel  = tone === 'warn' ? 'text-[var(--warn)]'             : 'text-[var(--success)]'
   const activeBg     = tone === 'warn' ? 'bg-[var(--warn-bg)]'            : 'bg-[var(--success-bg)]'
 
   return (
     <div className={[
-      'rounded-2xl border p-3 transition-colors duration-200 sm:p-4',
-      activeBorder, activeBg,
+      'min-w-0 rounded-xl border px-3 py-2 transition-colors duration-200 sm:rounded-2xl sm:p-4',
+      visible ? [activeBorder, activeBg].join(' ') : 'border-[var(--border-subtle)] bg-[var(--bg-base)]',
     ].join(' ')}>
       <p className={['text-[10px] font-semibold uppercase tracking-[0.20em]', visible ? activeLabel : 'text-[var(--text-muted)]'].join(' ')}>
         {label}
       </p>
-      <div className="mt-1 sm:mt-3">
-        <div className="animate-fade-in">{children}</div>
+      <div className={['mt-1 overflow-y-auto sm:mt-2', tone === 'warn' ? 'h-7 sm:h-10' : 'h-10 sm:h-20'].join(' ')}>
+        {visible ? (
+          <div className="animate-fade-in">{children}</div>
+        ) : (
+          <div className="flex flex-col gap-2 py-1" aria-hidden="true">
+            <span className="h-3 w-3/4 rounded-full bg-[var(--border-muted)]" />
+            {tone === 'success' && <span className="h-3 w-1/2 rounded-full bg-[var(--border-subtle)]" />}
+          </div>
+        )}
       </div>
     </div>
   )
