@@ -142,13 +142,13 @@ After UI changes:
 7. Import cases and confirm the import panel closes.
 8. Confirm sidebar shows edge count and **Actualizar archivos CSV**.
 9. Start practice for edges.
-10. Confirm the timer starts only after a case is active.
+10. Confirm the practice card appears without a timer.
 11. Press `Space` through the flow.
 12. Toggle `Solo memo`.
 13. Switch practice to corners after importing
     `examples/sample-algorithms-corners.csv`.
 14. Search a pair and select it.
-15. Toggle timer visibility and reload to confirm no hydration error.
+15. Reload and confirm preferences persist without a hydration error.
 16. Mark a case as **Aprendido**, complete a round, and rate with **Bien** or **Mal**.
 17. Confirm learned cases appear less often in random mode and search shows the `OK` badge.
 18. Confirm the trainer card shows round progress (`Ronda X/Y`, nuevos/repaso) while practicing.

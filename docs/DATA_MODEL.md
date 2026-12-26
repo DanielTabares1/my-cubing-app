@@ -281,7 +281,6 @@ TrainingCase[]
 
 ```ts
 interface UserPreferences {
-  timerVisible: boolean
   selectionMode: 'random' | 'sequential'
   algorithmStep: boolean
   practicePiece: PieceType

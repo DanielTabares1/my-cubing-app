@@ -56,7 +56,6 @@ export interface TrainerStateData {
 // ---------------------------------------------------------------------------
 
 export interface UserPreferences {
-  timerVisible: boolean;
   selectionMode: 'random' | 'sequential';
   algorithmStep: boolean;
   /** Which piece type to practice: edges or corners. */

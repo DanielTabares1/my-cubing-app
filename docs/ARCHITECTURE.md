@@ -29,7 +29,6 @@ app/
 
 - `CSVImporter`: imports memo plus optional edge/corner algorithm CSVs.
 - `TrainerCard`: presentational practice card with `RoundProgress` during active practice.
-- `VisualTimer`: case timer.
 - `CaseSearch`: local component for searching by letter pair.
 - `Metric`: local component for sidebar status counters.
 - `PracticePieceToggle`: edge/corner practice filter in the header.
@@ -39,7 +38,6 @@ The page is also responsible for:
 - Persisted cases and preferences.
 - Collapsible import panel visibility.
 - Filtering practice cases by `practicePiece`.
-- Timer reset token.
 - Error banner.
 - Header controls.
 - Post-case rating handlers (`Bien` / `Mal`) that update `streak` and persist.
@@ -175,14 +173,6 @@ Memo CSV + optional edge/corner algo CSVs
   -> TrainerCard / CaseSearch
 ```
 
-## Timer Flow
-
-`VisualTimer` does not decide which case is active. The page flips a boolean
-`timerResetToken` whenever a new recognition state starts or the selected case
-changes. `VisualTimer` restarts its animation loop whenever that token changes.
-The timer only runs when `isRunning` is true, which currently means the trainer
-has an active case. In idle state it displays `0.00` and does not schedule
-animation frames.
 
 ## Layout Notes
 

@@ -5,7 +5,6 @@ import type { TrainerState, TrainingCase } from '@/app/lib/types'
 import type { RoundStats } from '@/app/lib/round-stats'
 import { getCaseProgressBadge } from '@/app/lib/case-progress'
 import { splitAlgorithmVariants } from '@/app/lib/algorithm-variants'
-import CaseCountBadge from './CaseCountBadge'
 import RoundProgress from './RoundProgress'
 import CubeViewer from './CubeViewer'
 
@@ -91,8 +90,10 @@ export default function TrainerCard({
       aria-label="Tarjeta de práctica"
     >
       {/* ── Header ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-4">
-        <CaseCountBadge count={totalCases} />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-2 sm:px-6 sm:py-3">
+        <span className={['inline-flex h-7 items-center rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.12em]', stagePill[state]].join(' ')}>
+          {stageLabel[state]}
+        </span>
 
         <div className="flex flex-wrap items-center gap-2">
           {showLearnedToggle && currentCase && (
@@ -101,7 +102,7 @@ export default function TrainerCard({
               onClick={onToggleLearned}
               aria-pressed={currentCase.isLearned ?? false}
               className={[
-                'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
                 currentCase.isLearned
                   ? 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success)]'
                   : 'border-[var(--border-muted)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]',
@@ -120,15 +121,17 @@ export default function TrainerCard({
             </button>
           )}
 
-          <span className={['inline-flex h-7 items-center rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.12em]', stagePill[state]].join(' ')}>
-            {stageLabel[state]}
-          </span>
+          {showRating && algorithmStep && (
+            <button type="button" onClick={onReset} className="min-h-11 rounded-xl px-2 text-xs font-semibold text-[var(--text-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+              Repetir (R)
+            </button>
+          )}
         </div>
       </div>
 
       {/* ── Round progress ── */}
       {state > 0 && roundStats && (
-        <div className="border-b border-[var(--border-subtle)] px-6 py-3">
+        <div className="border-b border-[var(--border-subtle)] px-3 py-2 sm:px-6">
           <RoundProgress roundStats={roundStats} />
         </div>
       )}
@@ -136,17 +139,17 @@ export default function TrainerCard({
       {/* ── Body ── */}
       <div
         className={[
-          'px-6',
+          'px-3 sm:px-6',
           state === 0
-            ? 'flex min-h-[260px] items-center justify-center py-8'
-            : 'flex flex-col gap-4 py-5',
+            ? 'flex min-h-[160px] items-center justify-center py-4 sm:min-h-[260px] sm:py-8'
+            : 'flex flex-col gap-2 py-3 sm:gap-4 sm:py-5',
         ].join(' ')}
       >
         {state === 0 ? (
           <div className="flex flex-col items-center text-center">
             {/* Decorative icon */}
             <div
-              className="mb-6 grid size-20 place-items-center rounded-3xl bg-[var(--accent-lavender)]"
+              className="mb-3 hidden size-20 place-items-center rounded-3xl bg-[var(--accent-lavender)] sm:mb-6 sm:grid"
               aria-hidden="true"
             >
               <div className="grid grid-cols-2 gap-1.5">
@@ -170,15 +173,15 @@ export default function TrainerCard({
             {/* Par */}
             <section
               className={[
-                'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-5',
-                showCube ? 'flex items-center gap-5' : 'text-center',
+                'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2 sm:p-5',
+                showCube ? 'flex items-center gap-2 sm:gap-5' : 'text-center',
               ].join(' ')}
             >
               <div className={showCube ? 'shrink-0' : 'w-full'}>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-muted)]">
                   Par
                 </p>
-                <p className="mt-2 text-7xl font-black leading-none tracking-tight text-[var(--accent)] sm:text-8xl">
+                <p className="mt-1 text-5xl font-black leading-none tracking-tight text-[var(--accent)] sm:text-8xl">
                   {showPar ? currentCase.par : (
                     <span className="text-[var(--border-muted)]">--</span>
                   )}
@@ -186,8 +189,7 @@ export default function TrainerCard({
               </div>
               {showCube && (
                 <div
-                  className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-[var(--border-subtle)]"
-                  style={{ height: '160px' }}
+                  className="h-28 min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:h-40 sm:rounded-2xl"
                 >
                   <CubeViewer alg={currentAlg} orientationAlg={cubeOrientationAlg} />
                 </div>
@@ -195,11 +197,11 @@ export default function TrainerCard({
             </section>
 
             {/* Memo + Algorithm */}
-            <section
+            {showMemo && <section
               className={['grid gap-3', algorithmStep ? 'sm:grid-cols-2' : 'grid-cols-1'].join(' ')}
             >
               <RevealPanel label="Memo" visible={showMemo} tone="warn">
-                <span className="text-2xl font-bold text-[var(--warn)] sm:text-3xl">
+                <span className="block break-words text-lg font-semibold leading-snug text-[var(--warn)] sm:text-3xl sm:font-bold">
                   {currentCase?.memo}
                 </span>
               </RevealPanel>
@@ -213,13 +215,13 @@ export default function TrainerCard({
                   <AlgorithmVariants variants={algorithmVariants} />
                 </RevealPanel>
               )}
-            </section>
+            </section>}
           </>
         )}
       </div>
 
       {/* ── Action bar ── */}
-      <div className="flex flex-col gap-2.5 border-t border-[var(--border-subtle)] px-6 py-4 sm:flex-row">
+      <div className="flex gap-3 border-t border-[var(--border-subtle)] px-3 py-3 sm:px-6 sm:py-4">
         {showRating ? (
           <>
             <button
@@ -239,15 +241,6 @@ export default function TrainerCard({
             >
               Mal
             </button>
-            {algorithmStep && (
-              <button
-                type="button"
-                onClick={onReset}
-                className="inline-flex h-12 items-center justify-center rounded-2xl border border-[var(--border-muted)] px-5 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus:outline-none sm:flex-none"
-              >
-                Repetir (R)
-              </button>
-            )}
           </>
         ) : (
           <button
@@ -301,27 +294,21 @@ function AlgorithmVariants({ variants }: { variants: string[] }) {
 
 /* ─── Reveal panel ──────────────────────────────────────────────────────────── */
 function RevealPanel({ label, visible, tone, children }: { label: string; visible: boolean; tone: 'warn' | 'success'; children: React.ReactNode }) {
+  if (!visible) return null
   const activeBorder = tone === 'warn' ? 'border-[var(--warn-border)]'    : 'border-[var(--success-border)]'
   const activeLabel  = tone === 'warn' ? 'text-[var(--warn)]'             : 'text-[var(--success)]'
   const activeBg     = tone === 'warn' ? 'bg-[var(--warn-bg)]'            : 'bg-[var(--success-bg)]'
 
   return (
     <div className={[
-      'rounded-2xl border p-4 transition-colors duration-200',
-      visible ? [activeBorder, activeBg].join(' ') : 'border-[var(--border-subtle)] bg-[var(--bg-base)]',
+      'rounded-2xl border p-3 transition-colors duration-200 sm:p-4',
+      activeBorder, activeBg,
     ].join(' ')}>
       <p className={['text-[10px] font-semibold uppercase tracking-[0.20em]', visible ? activeLabel : 'text-[var(--text-muted)]'].join(' ')}>
         {label}
       </p>
-      <div className="mt-3">
-        {visible ? (
-          <div className="animate-fade-in">{children}</div>
-        ) : (
-          <div className="grid gap-2.5" aria-hidden="true">
-            <span className="h-2.5 w-3/4 rounded-full bg-black/[0.06]" />
-            <span className="h-2.5 w-1/2 rounded-full bg-black/[0.04]" />
-          </div>
-        )}
+      <div className="mt-1 sm:mt-3">
+        <div className="animate-fade-in">{children}</div>
       </div>
     </div>
   )

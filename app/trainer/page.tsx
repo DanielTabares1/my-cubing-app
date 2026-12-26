@@ -15,11 +15,9 @@ import {
 } from '@/app/lib/cube-orientation'
 import CSVImporter from '@/app/components/CSVImporter'
 import TrainerCard from '@/app/components/TrainerCard'
-import VisualTimer from '@/app/components/VisualTimer'
 import { useTheme } from '@/app/hooks/useTheme'
 
 const DEFAULT_PREFS: UserPreferences = {
-  timerVisible: true,
   selectionMode: 'random',
   algorithmStep: true,
   practicePiece: 'arista',
@@ -67,19 +65,6 @@ export default function TrainerPage() {
   }, [currentCase, practiceCases])
 
   const atRatingStage = displayCase !== null && (algorithmStep ? state === 3 : state === 2)
-
-  const prevStateRef = useRef(state)
-  const prevCaseRef  = useRef<string | null>(null)
-  const [timerResetToken, setTimerResetToken] = useState(false)
-
-  useEffect(() => {
-    const par = currentCase?.par ?? null
-    if (state === 1 && (prevStateRef.current !== 1 || prevCaseRef.current !== par)) {
-      setTimerResetToken((v) => !v)
-    }
-    prevStateRef.current = state
-    prevCaseRef.current  = par
-  }, [state, currentCase])
 
   // Close settings dropdown on outside click
   useEffect(() => {
@@ -144,7 +129,6 @@ export default function TrainerPage() {
   const handleConfirmClear  = useCallback(() => { setConfirmClearOpen(false); setConfirmText(''); handleClearData() }, [handleClearData])
   const handleCancelClear   = useCallback(() => { setConfirmClearOpen(false); setConfirmText('') }, [])
 
-  const handleToggleTimerVisibility = useCallback(() => setPrefs((p) => ({ ...p, timerVisible: !p.timerVisible })), [setPrefs])
   const handleToggleSelectionMode   = useCallback(() => setPrefs((p) => ({ ...p, selectionMode: p.selectionMode === 'random' ? 'sequential' : 'random' })), [setPrefs])
   const handleToggleAlgorithmStep   = useCallback(() => setPrefs((p) => ({ ...p, algorithmStep: !(p.algorithmStep ?? DEFAULT_PREFS.algorithmStep) })), [setPrefs])
   const handlePracticePieceChange   = useCallback((piece: PieceType) => setPrefs((p) => ({ ...p, practicePiece: piece })), [setPrefs])
@@ -152,13 +136,6 @@ export default function TrainerPage() {
   const handleCubeOrientationChange = useCallback((id: string) => setPrefs((p) => ({ ...p, cubeOrientation: id })), [setPrefs])
 
   // Derived summary values for the bottom bar
-  const roundSummary = roundStats
-    ? `${roundStats.completed}/${roundStats.roundSize}`
-    : null
-  const pct = roundStats && roundStats.roundSize > 0
-    ? Math.round((roundStats.completed / roundStats.roundSize) * 100)
-    : 0
-
   return (
     <div className="flex min-h-screen bg-[var(--bg-base)]">
 
@@ -249,7 +226,7 @@ export default function TrainerPage() {
       <div className="flex min-w-0 flex-1 flex-col">
 
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-2 backdrop-blur-md sm:h-16 sm:gap-3 sm:px-6">
           <Link
             href="/"
             className="grid size-9 place-items-center rounded-xl border border-[var(--border-muted)] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden"
@@ -258,7 +235,7 @@ export default function TrainerPage() {
             <IconChevronLeft />
           </Link>
 
-          <span className="mr-auto text-sm font-semibold text-[var(--text-primary)] lg:hidden">
+          <span className="mr-auto hidden text-sm font-semibold text-[var(--text-primary)] sm:inline lg:hidden">
             3Style Trainer
           </span>
 
@@ -267,13 +244,6 @@ export default function TrainerPage() {
             onChange={handlePracticePieceChange}
             edgeCount={caseCounts.aristas}
             cornerCount={caseCounts.esquinas}
-          />
-
-          <VisualTimer
-            isVisible={prefs.timerVisible}
-            isRunning={state > 0 && currentCase !== null}
-            onToggleVisibility={handleToggleTimerVisibility}
-            shouldReset={timerResetToken}
           />
 
           {/* Settings dropdown */}
@@ -347,7 +317,7 @@ export default function TrainerPage() {
         )}
 
         {/* Practice area — bottom padding on mobile to clear the bottom bar */}
-        <main className="flex flex-1 items-start justify-center px-4 py-6 pb-28 sm:px-6 lg:pb-6">
+        <main className="flex flex-1 items-start justify-center px-2 py-3 pb-20 sm:px-6 sm:py-6 lg:pb-6">
           <TrainerCard
             state={state}
             currentCase={displayCase}
@@ -392,41 +362,9 @@ export default function TrainerPage() {
             onClick={() => setBottomSheetOpen((v) => !v)}
             aria-expanded={bottomSheetOpen}
             aria-label={bottomSheetOpen ? 'Colapsar panel' : 'Expandir panel'}
-            className="flex w-full flex-col gap-2 px-5 pb-3 pt-3 focus:outline-none"
+            className="flex min-h-12 w-full items-center justify-center gap-2 px-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
           >
-            {/* Drag handle */}
-            <span className="mx-auto block h-1 w-10 rounded-full bg-white/25" aria-hidden="true" />
-
-            <div className="flex items-center gap-3">
-              {/* Piece badge */}
-              <span className="rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
-                {practicePiece === 'arista' ? 'Aristas' : 'Esquinas'}
-                <span className="ml-1.5 text-white/50">
-                  {practicePiece === 'arista' ? caseCounts.aristas : caseCounts.esquinas}
-                </span>
-              </span>
-
-              {/* Round progress pill */}
-              {roundSummary ? (
-                <span className="flex items-center gap-2 rounded-xl bg-[var(--accent-lavender)]/15 px-3 py-1.5 text-xs font-semibold text-white">
-                  <span className="size-1.5 rounded-full bg-[var(--accent-sky)]" aria-hidden="true" />
-                  Ronda {roundSummary}
-                  <span className="text-white/50">{pct}%</span>
-                </span>
-              ) : (
-                <span className="text-xs text-white/40">Sin práctica activa</span>
-              )}
-
-              {/* Learned */}
-              {hasCases && (
-                <span className="ml-auto rounded-xl bg-white/10 px-3 py-1.5 text-xs font-medium text-white/70">
-                  <span className="font-bold text-[var(--accent-sky)]">{catalogStats.learned}</span>
-                  <span className="text-white/40">/{catalogStats.total}</span>
-                  <span className="ml-1 text-white/40">apr.</span>
-                </span>
-              )}
-
-              {/* Chevron */}
+              <span className="text-sm font-semibold text-white">{hasCases ? 'Buscar y gestionar casos' : 'Importar CSV'}</span>
               <svg
                 width="14" height="14" viewBox="0 0 14 14" fill="none"
                 aria-hidden="true"
@@ -434,20 +372,6 @@ export default function TrainerPage() {
               >
                 <path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </div>
-
-            {/* Mini progress bar */}
-            {roundStats && roundStats.roundSize > 0 && (
-              <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full transition-[width] duration-500"
-                  style={{
-                    width: `${pct}%`,
-                    background: 'linear-gradient(90deg, var(--accent-sky) 0%, #b9dddf 100%)',
-                  }}
-                />
-              </div>
-            )}
           </button>
 
           {/* ── Expanded panel content ── */}
@@ -618,7 +542,6 @@ function PieceBtn({ label, count, isActive, onClick }: { label: string; count: n
         isActive ? 'bg-[var(--accent)] text-white shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--accent)]',
       ].join(' ')}>
       {label}
-      <span className={['tabular-nums text-[10px]', isActive ? 'text-white/70' : 'text-[var(--text-muted)]'].join(' ')}>{count}</span>
     </button>
   )
 }
