@@ -15,11 +15,9 @@ import {
 } from '@/app/lib/cube-orientation'
 import CSVImporter from '@/app/components/CSVImporter'
 import TrainerCard from '@/app/components/TrainerCard'
-import VisualTimer from '@/app/components/VisualTimer'
 import { useTheme } from '@/app/hooks/useTheme'
 
 const DEFAULT_PREFS: UserPreferences = {
-  timerVisible: true,
   selectionMode: 'random',
   algorithmStep: true,
   practicePiece: 'arista',
@@ -67,19 +65,6 @@ export default function TrainerPage() {
   }, [currentCase, practiceCases])
 
   const atRatingStage = displayCase !== null && (algorithmStep ? state === 3 : state === 2)
-
-  const prevStateRef = useRef(state)
-  const prevCaseRef  = useRef<string | null>(null)
-  const [timerResetToken, setTimerResetToken] = useState(false)
-
-  useEffect(() => {
-    const par = currentCase?.par ?? null
-    if (state === 1 && (prevStateRef.current !== 1 || prevCaseRef.current !== par)) {
-      setTimerResetToken((v) => !v)
-    }
-    prevStateRef.current = state
-    prevCaseRef.current  = par
-  }, [state, currentCase])
 
   // Close settings dropdown on outside click
   useEffect(() => {
@@ -144,7 +129,6 @@ export default function TrainerPage() {
   const handleConfirmClear  = useCallback(() => { setConfirmClearOpen(false); setConfirmText(''); handleClearData() }, [handleClearData])
   const handleCancelClear   = useCallback(() => { setConfirmClearOpen(false); setConfirmText('') }, [])
 
-  const handleToggleTimerVisibility = useCallback(() => setPrefs((p) => ({ ...p, timerVisible: !p.timerVisible })), [setPrefs])
   const handleToggleSelectionMode   = useCallback(() => setPrefs((p) => ({ ...p, selectionMode: p.selectionMode === 'random' ? 'sequential' : 'random' })), [setPrefs])
   const handleToggleAlgorithmStep   = useCallback(() => setPrefs((p) => ({ ...p, algorithmStep: !(p.algorithmStep ?? DEFAULT_PREFS.algorithmStep) })), [setPrefs])
   const handlePracticePieceChange   = useCallback((piece: PieceType) => setPrefs((p) => ({ ...p, practicePiece: piece })), [setPrefs])
@@ -260,13 +244,6 @@ export default function TrainerPage() {
             onChange={handlePracticePieceChange}
             edgeCount={caseCounts.aristas}
             cornerCount={caseCounts.esquinas}
-          />
-
-          <VisualTimer
-            isVisible={prefs.timerVisible}
-            isRunning={state > 0 && currentCase !== null}
-            onToggleVisibility={handleToggleTimerVisibility}
-            shouldReset={timerResetToken}
           />
 
           {/* Settings dropdown */}

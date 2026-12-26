@@ -23,7 +23,6 @@ Completed:
 - Trainer supports optional algorithm reveal.
 - Multiline algorithm cells are displayed as separate algorithm variants.
 - Sidebar search can jump directly to a case by letter pair.
-- Timer reset behavior handles regular next-case flow and search selection.
 - Hydration-safe `useLocalStorage` via `useSyncExternalStore`.
 - Trainer card layout anchored near the top (no vertical centering scroll trap).
 - Spaced-repetition filter for learned cases with streak-based inclusion rates.

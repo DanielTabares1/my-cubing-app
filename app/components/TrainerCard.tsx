@@ -173,15 +173,15 @@ export default function TrainerCard({
             {/* Par */}
             <section
               className={[
-                'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 sm:p-5',
-                showCube ? 'flex items-center gap-5' : 'text-center',
+                'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2 sm:p-5',
+                showCube ? 'flex items-center gap-2 sm:gap-5' : 'text-center',
               ].join(' ')}
             >
               <div className={showCube ? 'shrink-0' : 'w-full'}>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-muted)]">
                   Par
                 </p>
-                <p className="mt-1 text-6xl font-black leading-none tracking-tight text-[var(--accent)] sm:text-8xl">
+                <p className="mt-1 text-5xl font-black leading-none tracking-tight text-[var(--accent)] sm:text-8xl">
                   {showPar ? currentCase.par : (
                     <span className="text-[var(--border-muted)]">--</span>
                   )}
@@ -189,8 +189,7 @@ export default function TrainerCard({
               </div>
               {showCube && (
                 <div
-                  className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-[var(--border-subtle)]"
-                  style={{ height: '160px' }}
+                  className="h-28 min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:h-40 sm:rounded-2xl"
                 >
                   <CubeViewer alg={currentAlg} orientationAlg={cubeOrientationAlg} />
                 </div>
@@ -202,7 +201,7 @@ export default function TrainerCard({
               className={['grid gap-3', algorithmStep ? 'sm:grid-cols-2' : 'grid-cols-1'].join(' ')}
             >
               <RevealPanel label="Memo" visible={showMemo} tone="warn">
-                <span className="text-2xl font-bold text-[var(--warn)] sm:text-3xl">
+                <span className="block break-words text-lg font-semibold leading-snug text-[var(--warn)] sm:text-3xl sm:font-bold">
                   {currentCase?.memo}
                 </span>
               </RevealPanel>
@@ -308,7 +307,7 @@ function RevealPanel({ label, visible, tone, children }: { label: string; visibl
       <p className={['text-[10px] font-semibold uppercase tracking-[0.20em]', visible ? activeLabel : 'text-[var(--text-muted)]'].join(' ')}>
         {label}
       </p>
-      <div className="mt-3">
+      <div className="mt-1 sm:mt-3">
         <div className="animate-fade-in">{children}</div>
       </div>
     </div>

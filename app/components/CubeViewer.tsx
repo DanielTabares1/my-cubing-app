@@ -96,7 +96,6 @@ export default function CubeViewer({ alg, orientationAlg }: CubeViewerProps) {
     <div
       ref={containerRef}
       className="h-full w-full"
-      style={{ minHeight: '160px' }}
       aria-label="Visualizacion 3D del algoritmo"
       role="img"
     />

@@ -29,11 +29,9 @@ product entry point.
 - Streak-based review: learned cases appear less often as recall improves; a failed rating resets the streak.
 - Round progress on the trainer card: current round (`3/8`), nuevos vs repaso split, and a progress bar.
 - Sidebar mastery counts for the active piece type (`Aprendidos`, `Por aprender`).
-- Visual timer that resets on each new case.
 - Keyboard shortcuts:
   - `Space`: advance the current practice step; at the rating stage confirms **Bien**.
   - `R`: repeat the same case when available (full algorithm mode).
-- The timer stays at `0.00` until a case is active.
 - Collapsible CSV import panel: visible first, hidden after import, reopenable
   via **Actualizar archivos CSV**.
 
@@ -159,7 +157,6 @@ Use them as upload templates. They are sparse but structurally valid.
 - `app/components/CSVImporter.tsx`: CSV upload, validation, transformation.
 - `app/components/TrainerCard.tsx`: practice card UI and reveal states.
 - `app/components/RoundProgress.tsx`: round progress strip on the trainer card.
-- `app/components/VisualTimer.tsx`: timer display and visibility toggle.
 - `app/hooks/useCaseSelection.ts`: session pool, shuffle/sequential selection, round stats.
 - `app/hooks/useTrainerState.ts`: flashcard state machine.
 - `app/hooks/useLocalStorage.ts`: hydration-safe localStorage state.
